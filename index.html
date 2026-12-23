@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Christmas card for you</title>
+<meta name="claude:search" content="A virtual Christmas card signed by Chris. A visitor types their name and the card opens with their name, a personal greeting and a Bible verse. Shows an illustrated nativity at night under a bright star, with falling snow, a music-box Silent Night and blessings when the star is tapped. Also a holiday e-card or greeting card.">
+<meta name="description" content="Type your name to light the star and open your card.">
+<meta property="og:title" content="A Christmas card for you">
+<meta property="og:description" content="Type your name to light the star and open your card.">
+<meta property="og:url" content="https://chrislyonsky.github.io/christmas-card/">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Upright:wght@600;700&display=swap">
+<style>
+/* Night scene: one fixed palette in both viewer themes */
+:root{color-scheme:dark;--sky:#04232b;--ink:#fdf6e3;--soft:#cfe0d6;--star:#fff1c2;--red:#a8322d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#04232b;color:var(--ink);font:18px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
+h1{font:600 clamp(38px,8.5vw,64px)/1.05 "Cormorant Upright",Georgia,serif;margin:0 0 12px;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+p{margin:0}
+button,input{font:inherit;min-height:48px;border-radius:6px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--star);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#card{position:relative;min-height:100%;display:flex;flex-direction:column;background:linear-gradient(#04232b,#0b444b 55%,#2f7a74 85%,#7fb09a);overflow:hidden}
+#stars{position:absolute;inset:0;width:100%;height:70%;pointer-events:none}
+#words{position:relative;z-index:3;width:min(100% - 40px,620px);margin:0 auto;padding:clamp(28px,6vh,64px) 0 12px;text-align:center}
+#ask p{color:var(--soft)}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 10px}
+label{flex:1 0 100%}
+input{flex:1 1 220px;padding:0 16px;font-size:18px;color:#0b2a30;background:#fdf6e3;border:0}
+input::placeholder{color:#5d6f6c}
+.go{flex:1 1 150px;padding:0 22px;border:0;background:var(--red);color:#fff;font-weight:700}
+#err{color:#ffd0c2;min-height:1.5em}
+#msg{font-size:clamp(18px,2.4vw,21px)}
+#sign{font:600 28px/1.2 "Cormorant Upright",Georgia,serif;margin:12px 0 14px}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#tools button{min-height:44px;padding:0 14px;font-size:16px;color:var(--ink);background:#04232bb0;border:1px solid #fdf6e366}
+#verse{margin:16px auto 0;font-style:italic;min-height:4.5em;color:var(--star)}
+#verse cite{display:block;font-style:normal;font-size:15px;color:var(--soft)}
+.fade{animation:fade .9s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+</style>
+<main id="card">
+  <svg id="stars" aria-hidden="true"></svg>
+  <section id="words">
+    <div id="ask">
+      <h1>A Christmas card for you</h1>
+      <p>Type your name to light the star and open it.</p>
+      <form id="f" novalidate>
+        <label for="name">Your name</label>
+        <input id="name" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go" placeholder="Mary, or The Smith Family" aria-describedby="err">
+        <button class="go" id="open">Open my card</button>
+      </form>
+      <p id="err" role="status">Opens with soft music.</p>
+    </div>
+    <div id="read" hidden>
+      <h1 id="hi" tabindex="-1"></h1>
+      <p id="msg" aria-live="polite"></p>
+      <p id="sign">Best, Chris</p>
+      <div id="tools">
+        <button id="mute" type="button">Mute music</button>
+        <button id="more" type="button">Another message</button>
+        <button id="again" type="button">Change name</button>
+      </div>
+      <p id="verse" aria-live="polite"></p>
+    </div>
+  </section>
+
+<style>
+#scene{position:relative;flex:1 0 clamp(330px,50vh,560px);margin-top:auto}
+#scene>svg{position:absolute;inset:0;width:100%;height:100%}
+#beam{position:absolute;left:50%;top:44px;bottom:12%;width:300px;margin-left:-150px;background:linear-gradient(#fff1c2b0,#fff1c200);clip-path:polygon(49% 0,51% 0,100% 100%,0 100%);opacity:0;transition:opacity 2.4s .3s}
+#star{position:absolute;z-index:4;left:50%;top:0;width:96px;height:96px;margin-left:-48px;padding:0;border:0;border-radius:50%;background:none;transform:scale(.45);opacity:.75;transition:transform 1.8s cubic-bezier(.2,.8,.3,1),opacity 1.2s}
+#star svg{width:100%;height:100%;overflow:visible;display:block}
+#hint{position:absolute;z-index:4;left:calc(50% + 48px);top:32px;font-size:15px;color:var(--star);opacity:0;transition:opacity 1s 2s;white-space:nowrap}
+#shade{fill:#04232b;opacity:.55;transition:opacity 2.4s .3s}
+#glow{opacity:.25;transition:opacity 2.4s .3s}
+.lit #beam,.lit #glow{opacity:1}.lit #shade{opacity:0}
+.lit #star{transform:none;opacity:1}.lit #hint{opacity:1}
+.lit #halo{animation:pulse 4s ease-in-out infinite;transform-origin:50px 50px}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.65}}
+#snow{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+</style>
+  <div id="scene">
+    <div id="beam"></div>
+    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The nativity at night: Mary and Joseph beside the manger in a stable, a shepherd with sheep, three wise men approaching, and Bethlehem on the hills behind.">
+      <defs>
+        <radialGradient id="gw"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".5" stop-color="#f2a65a" stop-opacity=".55"/><stop offset="1" stop-color="#f2a65a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gr" x2="0" y2="1"><stop stop-color="#e9efe2"/><stop offset="1" stop-color="#a9c6bb"/></linearGradient>
+        <linearGradient id="h1g" x2="0" y2="1"><stop stop-color="#3f8179"/><stop offset="1" stop-color="#2a625f"/></linearGradient>
+        <g id="sheep"><path d="M-14 8v14M-6 10v12M10 10v12M17 8v14" stroke="#3a2c26" stroke-width="4"/><path d="M-22 2c-4-12 8-18 14-14 6-8 18-6 21 0 10-1 14 10 7 16-6 7-36 8-42-2z" fill="#f7f1e2"/><path d="M-20 6c8 8 34 7 41-2-2 12-34 14-41 2z" fill="#cdc6b4"/><path d="M18-8c8-5 16 0 17 7 0 5-8 7-13 3z" fill="#3a2c26"/></g>
+        <g id="palm"><path d="M-5 0C-2-50 2-90 12-130l8 2C12-88 9-50 8 0z" fill="#3b4a3c"/><g fill="#1f5a4a"><path d="M16-130c-30-26-62-14-72 14 26-14 48-16 72-14z"/><path d="M16-130c30-26 62-14 72 14-26-14-48-16-72-14z"/><path d="M16-130c-14-34-46-40-62-24 28 0 44 8 62 24z"/><path d="M16-130c14-34 46-40 62-24-28 0-44 8-62 24z"/><path d="M16-130c-22-4-44 18-40 44 10-22 22-34 40-44zM16-130c22-4 44 18 40 44-10-22-22-34-40-44z"/></g></g>
+      </defs>
+      <!-- far hills and Bethlehem -->
+      <path d="M0 330C160 250 290 270 430 310S760 250 900 270s210 20 300-20v270H0z" fill="url(#h1g)"/>
+      <g fill="#1d5150"><path d="M130 292v-34h34v-20h30v-14a16 16 0 0 1 32 0v14h26v22h34v40z"/><path d="M905 276v-30h30v-22h36v14h24v-20a17 17 0 0 1 34 0v24h34v34z"/></g>
+      <g fill="#d3a35c"><path d="M142 268h7v11h-7zM176 250h7v11h-7zM207 240h7v11h-7zM236 250h7v11h-7zM264 270h7v11h-7zM917 256h7v10h-7zM949 236h7v11h-7zM1009 226h7v11h-7zM980 250h7v11h-7zM1044 254h7v10h-7z"/></g>
+      <path d="M0 400C180 330 330 350 520 384S930 330 1200 350v170H0z" fill="#1f5553"/>
+      <use href="#palm" x="268" y="405"/><use href="#palm" transform="translate(1085 395) scale(-1.1 1.1)"/>
+      <!-- snowy ground -->
+      <path d="M0 440C200 400 380 418 600 420s420-26 600 6v94H0z" fill="url(#gr)"/>
+      <path d="M0 490c260-34 500-10 700-14s360-12 500 10v34H0z" fill="#8fb3a8"/>
+      <!-- stable -->
+      <path d="M462 290h276v146H462z" fill="#5a3320"/>
+      <path d="M508 290v146M554 290v146M600 290v146M646 290v146M692 290v146" stroke="#472617" stroke-width="3"/>
+      <path d="M600 220 462 296h276z" fill="#472617"/>
+      <ellipse id="glow" cx="600" cy="402" rx="180" ry="120" fill="url(#gw)"/>
+      <path d="M455 290h17v152h-17zM728 290h17v152h-17z" fill="#34190e"/><path d="M455 290h5v152h-5zM728 290h5v152h-5z" fill="#8a5531"/>
+      <path d="M600 200 420 300l12 18 168-92 168 92 12-18z" fill="#7b4a2a"/>
+      <path d="M600 190 414 294l8 10 178-92 178 92 8-10z" fill="#f3f5ea"/>
+      <!-- Mary -->
+      <path d="M538 336c-19 0-24 17-23 33-14 18-27 44-29 73h90c2-14-3-23-13-29l-4-32c4-22-2-45-21-45z" fill="#2c6f9e"/>
+      <path d="M515 369c-14 18-27 44-29 73h30c-4-26 0-50 8-70z" fill="#1f5278"/>
+      <circle cx="544" cy="359" r="11.500" fill="#e2b48c"/>
+      <path d="M550 384c10 6 18 14 27 18l-4 9c-13-2-23-8-30-15z" fill="#f4ead2"/>
+      <ellipse cx="540" cy="353" rx="27" ry="27" fill="none" stroke="#ffe6a3" stroke-width="2.500"/>
+      <!-- Joseph -->
+      <path d="M711 316c8-12 22-4 17 8" fill="none" stroke="#c08a52" stroke-width="5"/><path d="M711 316v124" stroke="#c08a52" stroke-width="5"/>
+      <path d="M668 340c-16 4-22 22-23 42l-8 60h72l-10-66c-2-20-12-36-31-36z" fill="#8c5a35"/>
+      <path d="M690 348c6 8 8 18 9 28l10 66h-24z" fill="#6b4125"/>
+      <path d="M651 372c14 8 34 6 47-1l2 9c-16 7-36 8-50 1z" fill="#d9b36c"/>
+      <circle cx="665" cy="327" r="12" fill="#d3a077"/><path d="M653 327c0 20 6 25 12 25s13-6 13-25c-6 8-18 8-25 0z" fill="#4a2f20"/>
+      <path d="M651 326c-3-22 30-26 32-2l5 26c-9-3-10-14-11-25-8-4-18-4-26 1z" fill="#d9c49a"/>
+      <path d="M694 368c8 0 14 2 20 4l-1 9c-8 1-16-1-22-4z" fill="#d3a077"/>
+      <ellipse cx="667" cy="320" rx="27" ry="27" fill="none" stroke="#ffe6a3" stroke-width="2.500"/>
+      <!-- manger -->
+      <path d="M577 446l46-28M623 446l-46-28" stroke="#5c3218" stroke-width="7"/>
+      <path d="M562 404h76l-10 24h-56z" fill="#a9713f"/><path d="M566 414h68" stroke="#7d4f29" stroke-width="3"/>
+      <path d="M558 405c4-9 12-5 16-10 8 3 14-3 24 0 10-4 16 2 24-1 5 6 14 2 20 11z" fill="#e6bf62"/>
+      <circle cx="582" cy="390" r="17" fill="#fff1c2" opacity=".9"/>
+      <path d="M582 384c16-4 34 2 42 12-10 9-34 8-44 3z" fill="#fffaf0"/><path d="M598 384l-4 17M611 388l-6 14" stroke="#d8cdb6" stroke-width="2.500"/>
+      <circle cx="582" cy="391" r="8.500" fill="#edc29c"/>
+      <!-- shepherd and sheep -->
+      <path d="M382 452V344c0-18 22-18 20-2" fill="none" stroke="#6b4125" stroke-width="5"/>
+      <path d="M412 366c-14 4-19 20-20 36l-7 52h58l-8-54c-2-18-8-34-23-34z" fill="#a8322d"/><path d="M428 374c5 8 6 16 7 26l8 54h-20z" fill="#7c211f"/>
+      <circle cx="414" cy="354" r="11" fill="#c08c63"/><path d="M401 353c-1-20 27-22 28 0l2 20c-7-3-9-10-10-18-6-3-13-3-20-2z" fill="#f4ead2"/><path d="M400 390l-20-6 2-8 22 5z" fill="#c08c63"/>
+      <use href="#sheep" x="462" y="456"/><use href="#sheep" transform="translate(768 458) scale(-1 1)"/><use href="#sheep" x="330" y="452"/><use href="#sheep" transform="translate(500 482) scale(1.150)"/>
+      <!-- wise men -->
+      <g id="magi"></g>
+      <rect id="shade" width="1200" height="520" y="0" style="mask:none" clip-path="url(#land)"/>
+      <clipPath id="land"><path d="M0 330C160 250 290 270 430 310L414 294 600 190 786 294 768 300C820 262 860 264 900 270s210 20 300-20v270H0z"/></clipPath>
+    </svg>
+    <button id="star" type="button" aria-label="Tap the star for a blessing" disabled>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="sg"><stop stop-color="#fffdf0"/><stop offset=".35" stop-color="#fff1c2" stop-opacity=".6"/><stop offset="1" stop-color="#fff1c2" stop-opacity="0"/></radialGradient></defs><circle id="halo" cx="50" cy="50" r="50" fill="url(#sg)"/><path d="M50-6l5 44 14-7-7 14 34 5-34 5 7 14-14-7-5 72-5-72-14 7 7-14-34-5 34-5-7-14 14 7z" fill="#fffbe6"/></svg>
+    </button>
+    <span id="hint" aria-hidden="true">Tap the star</span>
+  </div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Words: edit these freely. {name} becomes whatever was typed. ---------- */
+const MESSAGES = [
+  // Warm and heartfelt
+  "I'm grateful for you, {name}, this Christmas and all year long. I hope these days are full of the people you love, and that you feel how much you mean to them.",
+  "Of all the gifts this season brings, the people in my life are the best ones, and you're one of them, {name}. I hope your home is warm and your heart is full.",
+  // Prayerful and reverent
+  "On this holy night, {name}, I'm praying that the peace of the Christ child finds you, stays with you, and carries you through the year ahead.",
+  "The first Christmas came quietly, to a stable and a few shepherds. I pray that same quiet joy comes to you, {name}, wherever this night finds you.",
+  // Short and simple
+  "Thinking of you tonight, {name}. I wish you peace, rest and a very happy Christmas.",
+  "Joy to you, {name}, and to everyone gathered around your table.",
+  // Warm with a little humor
+  "The wise men followed a star for miles, {name}. You only had to follow a link. I hope your Christmas is every bit as bright, with far less camel.",
+  "No frankincense this year, {name}, just my warmest wishes and a card that can't get lost in the mail. Eat the extra cookie. Merry Christmas."
+];
+const VERSES = [
+  ["For to you is born this day in the city of David a Savior, who is Christ the Lord.", "Luke 2:11 (RSV-CE)"],
+  ["Glory to God in the highest, and on earth peace among men with whom he is pleased!", "Luke 2:14 (RSV-CE)"],
+  ["For to us a child is born, to us a son is given; and the government will be upon his shoulder, and his name will be called “Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.”", "Isaiah 9:6 (RSV-CE)"]
+];
+const BLESSINGS = [
+  "May the light of Bethlehem shine on you, {name}, and on all who share your home.",
+  "May you be given hope for the morning, {name}, and rest for tonight.",
+  "May the new year be gentle with you, {name}, and may you never walk through it alone."
+];
+
+/* ---------- Drawing: stars and wise men ---------- */
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+$('stars').innerHTML = Array.from({length: 90}, () => `<circle cx="${(rnd()*100).toFixed(1)}%" cy="${(rnd()*100).toFixed(1)}%" r="${(.5+rnd()*1.3).toFixed(1)}" fill="#fdf6e3" opacity="${(.25+rnd()*.6).toFixed(2)}"/>`).join('');
+$('magi').innerHTML = [[835,'#7a2f55','#541d3a'],[905,'#c08a2e','#8f6219'],[975,'#2f6d5a','#1d4b3d']].map(([x,a,b]) =>
+  `<g transform="translate(${x} 446)"><path d="M0-92c-15 4-20 22-21 40L-30 4h64L22-56C19-76 14-92 0-92z" fill="${a}"/><path d="M10-88c8 10 10 20 12 32L34 4H12z" fill="${b}"/><circle cx="-3" cy="-102" r="11" fill="#b98358"/><path d="M-14-100c1 16 8 19 12 19s10-6 10-18c-6 5-16 5-22-1z" fill="#3a2c26"/><path d="M-15-108l-2-16 8 6 6-9 6 9 8-6-2 16z" fill="#ffdf8a"/><path d="M-10-66l-26-2v9l26 4z" fill="${b}"/><path d="M-50-78h16v18h-16z" fill="#ffdf8a"/><path d="M-50-78l8-7 8 7z" fill="#d9a640"/></g>`).join('');
+
+/* ---------- Music box: Silent Night (1818, public domain), made in the browser ---------- */
+// [semitones from middle C, length in eighth notes]
+const TUNE = [[7,3],[9,1],[7,2],[4,6],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[11,6],[12,4],[12,2],[7,6],
+  [9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],
+  [14,4],[14,2],[17,3],[14,1],[11,2],[12,6],[16,6],[12,3],[7,1],[4,2],[7,3],[5,1],[2,2],[0,12]];
+const CHORDS = 'CCCCGGCCFFCCFFCCGGCCCGCC', TRIAD = {C:[-12,-5,-8], G:[-17,-10,-13], F:[-19,-12,-15]};
+const BEAT = .33; // seconds per eighth note
+let ac, out, muted = false, loop;
+function ping(semi, t, vol) {
+  [[1,1],[3.01,.18]].forEach(([mult, v]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 523.25 * 2 ** (semi / 12) * mult;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / mult);
+    o.connect(g).connect(out); o.start(t); o.stop(t + 2.5);
+  });
+}
+function verseOnce() {
+  let t = ac.currentTime + .4; const start = t;
+  TUNE.forEach(([n, len]) => { ping(n, t, .2); t += len * BEAT; });
+  [...CHORDS].forEach((c, i) => TRIAD[c].forEach((n, k) => ping(n, start + (i * 6 + k * 2) * BEAT, .07)));
+  loop = setTimeout(verseOnce, (t - ac.currentTime + 1.5) * 1000);
+}
+function play() {
+  if (ac) { ac.resume().catch(() => {}); return; }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(ac.destination);
+    ac.resume().catch(() => {});
+    verseOnce();
+  } catch (e) { console.warn('Music is unavailable:', e); $('mute').hidden = true; }
+}
+$('mute').onclick = () => {
+  muted = !muted; $('mute').textContent = muted ? 'Play music' : 'Mute music';
+  play(); if (out) out.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .1);
+};
+document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
+
+/* ---------- Snow ---------- */
+let snowing = false;
+function snow() {
+  if (snowing || calm) return; snowing = true;
+  const c = $('snow'), x = c.getContext('2d'); if (!x) return;
+  let w, h; const size = () => { w = c.width = c.clientWidth; h = c.height = c.clientHeight; };
+  const ro = new ResizeObserver(size); ro.observe(c); size();
+  const flakes = Array.from({length: 80}, () => ({x: Math.random(), y: -Math.random(), r: 1 + Math.random() * 2.2, s: Math.random() * 6}));
+  let last = performance.now();
+  requestAnimationFrame(function tick(now) {
+    const dt = Math.min(now - last, 60) / 1000; last = now;
+    x.clearRect(0, 0, w, h); x.fillStyle = '#ffffffcc';
+    for (const f of flakes) {
+      f.y += dt * (14 + f.r * 13) / h; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      x.beginPath(); x.arc(f.x * w + Math.sin(now / 1500 + f.s) * 12, f.y * h, f.r, 0, 7); x.fill();
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ---------- Card ---------- */
+let name = '', pick = 0, taps = 0, opened = false;
+// Tidy spaces; capitalise only when the whole name was typed in lowercase
+const tidy = s => { s = s.replace(/\s+/g, ' ').trim().slice(0, 40); return s === s.toLowerCase() ? s.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : s; };
+const fill = s => s.replaceAll('{name}', () => name);
+const again = el => { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); };
+function showVerse(text, ref) {
+  const v = $('verse'); v.textContent = text;
+  if (ref) { const c = document.createElement('cite'); c.textContent = ref; v.append(c); }
+  again(v);
+}
+const showMessage = () => { $('msg').textContent = fill(MESSAGES[pick % MESSAGES.length]); again($('msg')); };
+function openCard(raw) {
+  name = tidy(raw); if (!name) return false;
+  // The same name always opens to the same message first
+  pick = [...name.toLowerCase()].reduce((n, c) => (n * 31 + c.codePointAt(0)) >>> 0, 5) % MESSAGES.length; taps = 0; opened = true;
+  $('hi').textContent = `Merry Christmas, ${name}`;
+  $('ask').hidden = true; $('read').hidden = false; $('star').disabled = false;
+  $('card').classList.add('lit'); again($('hi'));
+  showMessage(); showVerse(...VERSES[pick % VERSES.length]); snow();
+  return true;
+}
+$('f').onsubmit = e => {
+  e.preventDefault();
+  if (!openCard($('name').value)) { $('err').textContent = 'Type your name first, then open the card.'; $('name').focus(); return; }
+  play(); $('name').blur(); $('hi').focus({preventScroll: true}); scrollTo(0, 0);
+};
+$('more').onclick = () => { pick += 3; showMessage(); }; // step of 3 moves between tones and reaches all 8
+$('star').onclick = () => {
+  const i = taps++, k = i >> 1;
+  if (i % 2) showVerse(...VERSES[(pick + k + 1) % VERSES.length]); else showVerse(fill(BLESSINGS[k % BLESSINGS.length]));
+};
+$('again').onclick = () => {
+  opened = false; $('read').hidden = true; $('ask').hidden = false; $('star').disabled = true;
+  $('card').classList.remove('lit'); $('err').textContent = 'Opens with soft music.'; $('name').focus(); $('name').select();
+};
+
+/* A link ending in #Aunt-Mary fills the name in ahead of time */
+const fromLink = () => { try { return tidy(decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' ')); } catch { return ''; } };
+const prefill = () => { const n = fromLink(); if (n && !opened) $('name').value = n; };
+addEventListener('hashchange', prefill);
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({name: $('name').value, opened}));
+const start = d => { if (d?.name) { $('name').value = d.name; if (d.opened) openCard(d.name); } else prefill(); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
